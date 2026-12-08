@@ -1,0 +1,23 @@
+# Build artifacts generated under src/ (the source tree must stay clean)
+/src/**/*.o
+/src/**/*.d
+/src/**/*.bin
+/src/**/*.elf
+/src/shellcode_0607/shellcode_0607.h
+/src/shellcode_hv/shellcode_hv.h
+/src/shellcode_kernel/shellcode_kernel.h
+/src/shellcode_hv_0250/shellcode_hv_0250.h
+/src/shellcode_kernel_0250/shellcode_kernel_0250.h
+/src/bin/
+
+# Python bytecode/cache
+__pycache__/
+*.py[cod]
+
+# Editor/OS files
+.DS_Store
+*~
+*.swp
+
+# No compiled release artifacts or release archives are tracked in the source-only repository.
+/release/
