@@ -5,7 +5,7 @@ This repository contains the source for the verified firmware-2.50 `ps5-linux` l
 
 > **Status:** completed personal research project, contributed to the community.
 > **No ongoing development, maintenance, technical support or future updates are promised.**
-> **Verified on our hardware only** — five consecutive boots and a fresh USB image produced native HDMI output. This is not a universal-compatibility claim and is not claimed as an independently verified world first.
+> **Verified on our hardware only** — repeated successful boots and a fresh USB installation produced native HDMI output. This is not a universal-compatibility claim.
 
 ## What this release is
 
