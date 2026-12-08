@@ -13,7 +13,7 @@ Our working firmware-2.50 loader baseline boots the kernel and trains the Displa
 
 This release adds that converter bring-up to the firmware-2.50 wake kernel stage, using only measured constants and the existing firmware-2.50 functions. It does **not** use a display configuration file, override, toggle, or MMIO sweep.
 
-The completed implementation was verified by the project owner on a firmware-2.50 console: **HDMI output is present across repeated successful boots  and after a fresh USB installation with a new Linux image.
+The completed implementation was verified by the project owner on a firmware-2.50 console: **HDMI output is present across repeated successful boots and after a fresh USB installation with a new Linux image.**
 
 ## Repository layout
 
