@@ -43,7 +43,7 @@ src/                      loader source tree; build output under src/bin is not 
 
 ## Requirements
 
-- A PS5 on firmware 2.50 with the community jailbreak/HEN workflow you already use.
+- A PS5 on firmware 2.50 with the community UMTX jailbreak workflow you already use.
 - A Linux USB image (see the upstream `ps5-linux-image` project).
 - USB keyboard/mouse.
 - PS5 Rest Mode configured to supply power to USB ports.
