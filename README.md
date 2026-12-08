@@ -13,7 +13,7 @@ The upstream firmware-2.50 Linux loader boots the kernel and trains the DisplayP
 
 This release adds that converter bring-up to the firmware-2.50 wake kernel stage, using only measured constants and the existing firmware-2.50 functions. It does **not** use a display configuration file, override, toggle, or MMIO sweep.
 
-The completed implementation was verified by the project owner on a firmware-2.50 console: **HDMI output is present across five consecutive boots and after a fresh USB installation with a new Linux image.** The exact console-tested ELF and its checksum are retained in a private archive outside this public repository; no prebuilt binary is distributed here.
+The completed implementation was verified by the project owner on a firmware-2.50 console: **HDMI output is present across repeated consecutive boots and after a fresh USB installation with a new Linux image.** The exact console-tested ELF and its checksum are retained in a private archive outside this public repository; no prebuilt binary is distributed here.
 
 ## Repository layout
 
