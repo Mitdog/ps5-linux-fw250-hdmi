@@ -1,11 +1,11 @@
-# PS5 Linux Firmware 2.50 — Native HDMI Output
+# PS5 Linux Loader Firmware 2.50
 
 **Community source-only release of a completed personal research project.**
-This repository contains the source for the verified firmware-2.50 `ps5-linux` loader with the wake-stage display-converter bring-up that enables native HDMI output. It is distributed as source only; no prebuilt ELF binary is provided. It builds on the community `ps5-linux` / `ps5-linux-loader` work and is **not affiliated with Sony Interactive Entertainment**.
+This repository contains the source for the verified firmware-2.50 `ps5-linux` loader with the wake-stage display-converter bring-up. It is distributed as source only; no prebuilt ELF binary is provided. It builds on the community `ps5-linux` / `ps5-linux-loader` work and is **not affiliated with Sony Interactive Entertainment**.
 
 > **Status:** completed personal research project, contributed to the community.
 > **No ongoing development, maintenance, technical support or future updates are promised.**
-> **Verified on our hardware only** — repeated successful boots and a fresh USB installation produced native HDMI output. This is not a universal-compatibility claim.
+> **Verified on our hardware only** — repeated successful boots. This is not a universal-compatibility claim.
 
 ## What this release is
 
@@ -38,7 +38,7 @@ src/                      loader source tree; build output under src/bin is not 
 ## Supported firmware
 
 - **PS5 firmware 2.50 only** (the Cr0wTom Rest v1.0 FW 2.50 branch).
-- The upstream loader describes support for other firmwares; this release is specifically the verified firmware-2.50 Linux + native-HDMI result.
+- The upstream loader describes support for other firmwares; this release is specifically the verified firmware-2.50 Linux Loader.
 - Tested on one owner console and one HDMI display path. Do not assume compatibility with every console, monitor, capture device or firmware revision.
 
 ## Requirements
