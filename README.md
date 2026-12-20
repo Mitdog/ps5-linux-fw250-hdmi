@@ -24,16 +24,13 @@ Known limitations; details in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIO
 
 - **4K at 60 Hz** gives a black screen on some TVs, and the HDMI chip driver does not recover from it. Use 1080p (`amdgpu.force_1080p=1`).
 - **The display does not come back after automatic suspend.** Disable automatic suspend and screen blanking.
-- **Some Wi-Fi networks are invisible.** The cause is in the closed Wi-Fi chip firmware, not the loader.
 - **The 2.50 loader cannot extract the Wi-Fi firmware.** The user copies `lib/nxp/pcieuartiw620_combo_v1.bin` onto the USB boot partition; see [`docs/INSTALL.md`](docs/INSTALL.md).
-- **2 GB graphics memory on other images:** only Bazzite at 2 GB has been tested (Run 26); **game at 2 GB and Ubuntu at 2 GB are not tested yet**.
-- **Ubuntu image on the release loader**: **untested since the initrd change.**
 - **Wi-Fi on Bazzite:** Wi-Fi did not start on the Bazzite image in Run 26; this is a known Bazzite issue, not the loader.
 
 ## Requirements
 
-- A PS5 on **firmware 2.50** with the community jailbreak/HEN workflow you already use.
-- A PS5 payload listener reachable over your network (the loader is sent to it).
+- A PS5 **firmware 2.50** with the community jailbreak.
+- A PS5 payload listener reachable over your network.
 - A supported Linux image on USB (see below).
 - USB keyboard/mouse, Rest Mode configured to supply USB power, HDMI Device Link disabled.
 - A build host with the upstream `ps5-payload-sdk` (the SDK is not redistributed here).
