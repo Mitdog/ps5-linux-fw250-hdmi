@@ -70,7 +70,7 @@ See `docs/UPSTREAM_README.md` for upstream guidance that predates this release.
 
 ## Verification scope
 
-Verified on one owner console and one display path: five consecutive HDMI boots and a fresh USB image;
+Verified on one owner console and one display path: consecutive HDMI boots and a fresh USB image;
 a USB battery (Run 23) with 82,631 probe samples and 0 host-controller errors; a 110 MB initrd boot; Run 26: Bazzite at 2048 MB VRAM, full 6-test USB battery all pass (209 streams, ~679 GB, 0 USB errors).
 This is not a universal-compatibility claim.
 
