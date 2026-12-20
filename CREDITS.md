@@ -65,4 +65,4 @@ SSH connectivity is delivered by the separate Linux image/userspace, not by this
 
 ## Support status
 
-Maintained by MitDog. Issues and test reports welcome; support isn't guaranteed.
+Maintained by Mitdog. Issues and test reports welcome; support isn't guaranteed.
