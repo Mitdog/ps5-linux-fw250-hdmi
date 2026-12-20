@@ -1,6 +1,6 @@
 # Contributing
 
-This is a **completed personal research project** contributed to the community. Community members are welcome to fork, modify and independently maintain it under the included GPLv3 license. There is no ongoing development, maintenance, technical support or future update schedule.
+This project is maintained by MitDog. Issues and test reports welcome; support isn't guaranteed. Community members are welcome to fork, modify and independently maintain it under the included GPLv3 license.
 
 ## Scope of contributions
 

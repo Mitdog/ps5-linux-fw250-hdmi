@@ -197,22 +197,31 @@ static int copy_pages_dmap(uint64_t dest_pa, uint64_t list_pa,
                            uint64_t total_size, uint32_t page_count,
                            uint32_t unused_tag) {
   (void)unused_tag;
-  if (!list_pa || (list_pa & (PAGE_SIZE-1)) ||
-      page_count > PAGE_SIZE/sizeof(uint64_t) || !page_count ||
+  uint32_t list_pages=(uint32_t)((page_count+FW250_LIST_ENTRIES-1)/FW250_LIST_ENTRIES);
+  if (!list_pa || (list_pa & (PAGE_SIZE-1)) || !page_count ||
+      list_pages>FW250_MAX_LIST_PAGES ||
       page_count != (total_size+PAGE_SIZE-1)/PAGE_SIZE)
     return -1;
-  const volatile uint64_t *list=(const volatile uint64_t*)phys_to_dmap(list_pa);
+  const volatile uint64_t *dir=(const volatile uint64_t*)phys_to_dmap(list_pa);
   uint64_t copied=0;
-  for (uint32_t i=0;i<page_count;i++) {
-    uint64_t pa=list[i];
-    if (!pa || (pa&(PAGE_SIZE-1)) || pa >= (1ULL<<40)) return -1;
-    uint64_t n=total_size-copied;
-    if (n>PAGE_SIZE)n=PAGE_SIZE;
-    const void *src=(const void*)phys_to_dmap(pa);
-    void *dst=(void*)phys_to_dmap(dest_pa+copied);
-    copy_bytes(dst,src,n);
-    if (!bytes_equal(dst,src,n)) return -1;
-    copied+=n;
+  uint32_t index=0;
+  for (uint32_t lp=0;lp<list_pages;lp++) {
+    uint64_t lp_pa=dir[lp];
+    if (!lp_pa || (lp_pa&(PAGE_SIZE-1)) || lp_pa >= (1ULL<<40)) return -1;
+    const volatile uint64_t *list=(const volatile uint64_t*)phys_to_dmap(lp_pa);
+    uint32_t n=page_count-index;
+    if (n>FW250_LIST_ENTRIES)n=FW250_LIST_ENTRIES;
+    for (uint32_t i=0;i<n;i++,index++) {
+      uint64_t pa=list[i];
+      if (!pa || (pa&(PAGE_SIZE-1)) || pa >= (1ULL<<40)) return -1;
+      uint64_t c=total_size-copied;
+      if (c>PAGE_SIZE)c=PAGE_SIZE;
+      const void *src=(const void*)phys_to_dmap(pa);
+      void *dst=(void*)phys_to_dmap(dest_pa+copied);
+      copy_bytes(dst,src,c);
+      if (!bytes_equal(dst,src,c)) return -1;
+      copied+=c;
+    }
   }
   return copied==total_size ? 0 : -1;
 }
@@ -244,19 +253,8 @@ struct t1_dig_transmitter_control_params_v1_6 {
   uint32_t reserved1;
 };
 
-static void t1_uart_hex32(uint32_t value) {
-  static const char hx[16] = {'0','1','2','3','4','5','6','7','8','9',
-                              'a','b','c','d','e','f'};
-  uart_putc('0');
-  uart_putc('x');
-  for (int shift = 28; shift >= 0; shift -= 4)
-    uart_putc((uint8_t)hx[(value >> shift) & 0xFU]);
-  uart_putc('\n');
-}
-
 static void test1_converter_bringup(void) {
   activate_uart_0250();
-  uart_marker("[T1:START]\n");
 
   uint8_t params[32];
   for (unsigned i = 0; i < sizeof(params); i++)
@@ -281,17 +279,11 @@ static void test1_converter_bringup(void) {
   uint8_t m0 = *(volatile uint8_t *)(args.ktext + T1_BLOB_OFF);
   uint8_t m1 = *(volatile uint8_t *)(args.ktext + T1_BLOB_OFF + 1);
   if (state != expect || m0 != 0x55 || m1 != 0xAA) {
-    uart_marker("[T1:TX SKIP STATE]\n");
-    t1_uart_hex32((uint32_t)(state >> 32));
-    t1_uart_hex32((uint32_t)state);
-    uart_marker("[T1:DONE]\n");
     return;
   }
 
   int (*tx)(int, void *) = (int (*)(int, void *))(args.ktext + T1_TX_IMG_OFF);
   int rtx = tx(T1_CMD_DIG1TRANSMITTERCONTROL, params);
-  uart_marker("[T1:TX RET]\n");
-  t1_uart_hex32((uint32_t)rtx);
 
   int (*mp3_init)(int) = (int (*)(int))(args.ktext + T1_MP3_INIT_IMG_OFF);
   int (*mp3_invoke)(int, void *, void *) =
@@ -307,25 +299,17 @@ static void test1_converter_bringup(void) {
   zero_bytes(req, T1_MP3_REQ_SIZE);
 
   int rinit = mp3_init(0);
-  uart_marker("[T1:MP3 INIT RET]\n");
-  t1_uart_hex32((uint32_t)rinit);
 
   req[0] = 0; req[1] = 1;
   int rhdcp = mp3_invoke(21, req, rsp);
-  uart_marker("[T1:MP3 21 RET]\n");
-  t1_uart_hex32((uint32_t)rhdcp);
 
   req[0] = 0; req[1] = 1;
   int rout = mp3_invoke(22, req, rsp);
-  uart_marker("[T1:MP3 22 RET]\n");
-  t1_uart_hex32((uint32_t)rout);
 
-  uart_marker("[T1:DONE]\n");
 }
 
 int prepare_linux_0250(void) {
   ((volatile uint8_t*)args.marker_va)[2]=0xC3;
-  uart_marker("[K25:PREP START]\n");
   int result=install_hv_code();
   if(result)return result;
   const uint8_t *vbios=(const uint8_t*)args.g_vbios;
@@ -351,19 +335,15 @@ int prepare_linux_0250(void) {
      add_overflows(info.bzimage,info.bzimage_size,hv_stack_floor) ||
      add_overflows(info.initrd,info.initrd_size,hv_stack_floor))return -0x2523;
 
-  uart_marker("[K25:COPY BZ START]\n");
   if(copy_pages_dmap(info.bzimage,args.bz_page_table_pa,
        info.bzimage_size,args.bz_page_count,1)) return -0x2526;
   ((volatile uint8_t*)args.marker_va)[3]=0xD4;
-  uart_marker("[K25:COPY BZ DONE]\n");
   if(copy_pages_dmap(info.initrd,args.initrd_page_table_pa,
        info.initrd_size,args.initrd_page_count,2))return -0x2527;
   ((volatile uint8_t*)args.marker_va)[4]=0xE5;
-  uart_marker("[K25:COPY INITRD DONE]\n");
   void *info_dest=(void*)phys_to_dmap(cave_linux_info);
   copy_bytes(info_dest,&info,sizeof(info));
   if(!bytes_equal(info_dest,&info,sizeof(info)))return -0x2524;
-  uart_marker("[K25:PREP DONE]\n");
   return 0;
 }
 
@@ -432,7 +412,7 @@ int final_handoff_0250(void) {
     return -0x2540;
 
   ((volatile uint8_t*)args.marker_va)[6]=0x77;
-  uart_marker("[K25:04 FINAL HANDOFF START]\n");
+  uart_marker("[K25:04]\n");
   *entry = (uint32_t)(int32_t)target;
   __asm__ volatile("mfence" : : : "memory");
   if (*entry != (uint32_t)(int32_t)target) {

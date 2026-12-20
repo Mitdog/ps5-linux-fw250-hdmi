@@ -69,7 +69,6 @@ int kernel_pmap_invalidate_all(void) {
 
 int prepare_resume(void **shellcode_kernel, size_t *shellcode_kernel_len) {
   if (env_offset.KERNEL_CODE_CAVE == 0) {
-    printf("Error: missing code cave offset\n");
     return -1;
   }
 
@@ -91,12 +90,10 @@ int prepare_resume(void **shellcode_kernel, size_t *shellcode_kernel_len) {
   }
 
   if (remove_xotext()) {
-    printf("Error: could not remove xo from text\n");
     return -1;
   }
 
   if (kernel_pmap_invalidate_all()) {
-    printf("Error: could not invalidate pmap\n");
     return -1;
   }
 

@@ -69,7 +69,6 @@ long find_and_get_size_of_file(const char *filename, char *found_path) {
     snprintf(full_path, sizeof(full_path), "%s%s", file_paths[i], filename);
 
     if (stat(full_path, &st) == 0) {
-      notify("File '%s' found in '%s'\n", filename, file_paths[i]);
       strcpy(found_path, full_path);
       return st.st_size;
     }
@@ -88,7 +87,6 @@ int find_and_read_file(const char *filename, void *buf, size_t bufsize) {
     snprintf(full_path, sizeof(full_path), "%s%s", file_paths[i], filename);
 
     if (stat(full_path, &st) == 0) {
-      notify("File '%s' found in '%s'\n", filename, file_paths[i]);
       return read_file(full_path, buf, bufsize);
     }
   }
@@ -170,15 +168,11 @@ int fetch_linux(struct linux_info *info) {
   char buf_vram[16] = {};
   int ret = find_and_read_file("vram.txt", buf_vram, sizeof(buf_vram) - 1);
   if (ret < 0) {
-    printf(
-        "File vram.txt not found at default paths - Using static fallback\n");
     vram_size = VRAM_SIZE;
   } else {
     trim_newline(buf_vram);
     vram_size = strtoull(buf_vram, NULL, 16);
     if (vram_size == 0) {
-      printf("Seems like the configured vram value is wrong - Using static "
-             "fallback\n");
       vram_size = VRAM_SIZE;
     }
   }
@@ -186,8 +180,6 @@ int fetch_linux(struct linux_info *info) {
   char cmdline[2048] = {};
   ret = find_and_read_file("cmdline.txt", cmdline, sizeof(cmdline) - 1);
   if (ret < 0) {
-    printf("File cmdline.txt not found at default paths - Using static "
-           "fallback\n");
     strcpy(cmdline, CMD_LINE);
   } else {
     trim_newline(cmdline);

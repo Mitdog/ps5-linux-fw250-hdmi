@@ -1,6 +1,6 @@
 # Credits and Attribution
 
-This source-only release is a community contribution built on the PlayStation homebrew community's foundational work. The project team claims **no ownership** of that foundational work. Our specific claim is limited to completing the firmware-2.50 Linux implementation with working native HDMI output.
+This source-only release is a community contribution built on the PlayStation homebrew community's foundational work. The project team claims **no ownership** of that foundational work. Our specific claim is limited to completing the firmware-2.50 Linux implementation with working native HDMI output, the USB stability fix, and the initrd size change.
 
 The loader source also contains an earlier firmware-2.50 research layer in addition to the pristine upstream baseline; attribution for that intermediate layer is limited below and in `docs/SOURCE_PROVENANCE.md`.
 
@@ -26,18 +26,24 @@ The PlayStation homebrew community as a whole — including contributors who are
 
 ## This release team
 
-- **Timmy** — project owner; hardware access and validation; five consecutive boot tests and a fresh USB image test; release direction and editorial review.
-- **Oracle (Maya XS)** — reverse engineering and implementation; firmware-2.50 HDMI root-cause analysis; constants-only wake-stage converter bring-up; offline build, artifact verification, provenance audit, and repository documentation/packaging.
-- **ChatGPT** — engineering assistance, analysis review, and documentation support.
-- **Claude** — engineering assistance, analysis review, and documentation support.
+- **Timmy** — project owner; hardware access and validation; five consecutive HDMI boot tests and a fresh USB image test; the Run 23 USB battery (82,631 probe samples, 0 host-controller errors); the 110 MB initrd boot; the Run 26 2 GB VRAM USB battery (209 streams, ~679 GB, 0 USB errors); release direction, 2 GB VRAM direction and editorial review.
+- **Oracle** — AI engineering assistant (**not a person**): reverse engineering and implementation; firmware-2.50 HDMI root-cause analysis and constants-only wake-stage converter bring-up; the USB low-RAM/E820 fix; the initrd size change; the 2 GB VRAM ceiling change; offline build, artifact verification, provenance audit, and repository documentation/packaging.
+- **ChatGPT** — AI engineering assistant: engineering assistance, analysis review, and documentation support.
+- **Claude** — AI engineering assistant: engineering assistance, analysis review, and documentation support.
 
 ## Source comparison and modification scope
 
 The release source was compared against the verified working firmware-2.50 baseline. This comparison is relative to that baseline, not to pristine upstream; the baseline itself contains the earlier research layer described below:
 
-- Only `src/shellcode_kernel_0250/boot_linux.c` was modified in the loader source. The modification adds a constants-only `test1_converter_bringup()` call after the VBIOS copy in `prepare_linux_0250()`, with a state/blob safety gate and UART diagnostics.
+- v1.0.0 added the constants-only HDMI converter bring-up in `src/shellcode_kernel_0250/boot_linux.c` (call after the VBIOS copy in `prepare_linux_0250()`, state/blob safety gate).
+- v2.1.0 removed the research-layer diagnostic code from the source (verbose logging, USB result
+  telemetry, research UART markers); functional behaviour is unchanged (see §7 of `docs/SOURCE_PROVENANCE.md`).
+- v2.2.0 raised the graphics-memory ceiling to 2 GiB (`0x80000000`) in `src/source/loader_0250.c`
+  and `src/shellcode_hv_0250/boot_linux.c`; the 512 MiB default is unchanged. Tested on Bazzite at
+  2048 MB VRAM (Run 26).
+- v2.0.0 added the USB low-RAM fix (`src/shellcode_hv_0250/boot_linux.c`) and the initrd size change (`src/include/config_0250.h`, `src/shellcode_hv_0250/main.c`, `src/source/loader_0250.c`, `src/source/fw250_early_resume.c`, `src/shellcode_kernel_0250/main.c`, `src/shellcode_kernel_0250/boot_linux.c`).
 - The source-only documentation and repository metadata are new. No prebuilt binary, published checksum file, or release archive is distributed in this repository.
-- The verified working implementation and its measured constants were preserved without further engineering changes. The exact console-tested ELF and checksum are retained in a private archive.
+- The verified working implementation and its measured constants were preserved without further engineering changes by v2.1.0, which removed diagnostic code only. The exact console-tested ELF and checksum are retained in a private archive.
 
 The exact console-tested ELF and checksum are retained in a private local archive outside this public repository; no prebuilt binary is distributed here.
 
@@ -56,3 +62,7 @@ SSH connectivity is delivered by the separate Linux image/userspace, not by this
 - The included loader source is distributed under **GNU General Public License v3** (`LICENSE`), inherited from the upstream `ps5-linux-loader` project. The release team's modifications are also provided under GPLv3. No prebuilt binary or release archive is distributed in this repository.
 - Upstream projects that are not redistributed remain under their own upstream licenses; see `THIRD_PARTY.md`.
 - No proprietary firmware, BIOS/VBIOS image, encryption keys, credentials, or restricted third-party material is included in this repository.
+
+## Support status
+
+Maintained by MitDog. Issues and test reports welcome; support isn't guaranteed.

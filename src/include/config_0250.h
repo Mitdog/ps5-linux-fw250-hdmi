@@ -3,6 +3,7 @@
 
 #define PAGE_SIZE 0x4000ULL
 
+
 #define cave 0x100000000ULL
 #define cave_hv_paging cave
 #define cave_hv_identity_pdpt (cave_hv_paging + 0x1000ULL)
@@ -21,9 +22,16 @@
 #define HV_AUDIT_ENTRY_MASK 1
 #define HV_AUDIT_RETURN_MASK 2
 
-#define hv_base_rsp (cave + 0x10000000ULL)
+#define hv_base_rsp (cave + 0x12000000ULL)
 #define hv_stack_size 0x1000ULL
 #define hv_stack_floor (hv_base_rsp - hv_stack_size)
+
+/* File-size cap for the Linux images. One 16 KiB staging page holds 2048
+   physical page pointers; up to 8 such list pages are chained through a
+   directory page, so each image can be up to 16384 pages = 256 MiB. */
+#define FW250_LIST_ENTRIES (PAGE_SIZE / 8ULL)
+#define FW250_MAX_LIST_PAGES 8ULL
+#define FW250_MAX_FILE_PAGES (FW250_LIST_ENTRIES * FW250_MAX_LIST_PAGES)
 
 #define kernel_cave 0xFFFF800000000000ULL
 #define kernel_cave_shellcode kernel_cave

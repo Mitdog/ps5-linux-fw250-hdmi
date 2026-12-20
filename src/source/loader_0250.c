@@ -12,7 +12,6 @@
 #include <unistd.h>
 
 static int read_exact(const char *path, void *buffer, size_t size) {
-  printf("[FW250-FETCH] reading %zu bytes: %s\n", size, path); fflush(stdout);
   int fd = open(path, O_RDONLY);
   if (fd < 0)
     return -1;
@@ -23,24 +22,17 @@ static int read_exact(const char *path, void *buffer, size_t size) {
     size_t request = size - done;
     if (request > 0x10000) request = 0x10000;
     if ((done & 0xFFFFF) == 0) {
-      printf("[FW250-READ] request %s offset=%zu/%zu bytes=%zu\n", path, done, size, request);
-      fflush(stdout);
     }
     ssize_t count = read(fd, (uint8_t *)buffer + done, request);
     if (count < 0 && errno == EINTR)
       continue;
     if (count <= 0) {
-      printf("[FW250-READ] FAIL %s offset=%zu/%zu result=%zd errno=%d\n",
-             path, done, size, count, errno);
-      fflush(stdout);
       close(fd);
       return -1;
     }
     size_t previous = done;
     done += (size_t)count;
     if ((done >> 20) != (previous >> 20) || done == size) {
-      printf("[FW250-READ] progress %s %zu/%zu\n", path, done, size);
-      fflush(stdout);
     }
   }
   close(fd);
@@ -72,11 +64,16 @@ static int recognized_initrd(const uint8_t *data, size_t size) {
 }
 
 static int map_buffer(uint64_t target, const void *source, size_t size) {
-  printf("[FW250-FETCH] mapping target=0x%llx size=%zu\n", (unsigned long long)target, size); fflush(stdout);
   for (size_t offset = 0; offset < size; offset += PAGE_SIZE) {
     uint64_t pa = staging_0250_user_pa((uint64_t)source + offset);
-    if (!pa || staging_0250_map(target + offset, pa))
+    if (!pa) {
       return -1;
+    }
+    if (staging_0250_map(target + offset, pa)) {
+      return -1;
+    }
+    if ((offset & 0xFFF000ULL) == 0) {
+    }
   }
   return 0;
 }
@@ -86,8 +83,6 @@ int fetch_linux_0250(struct linux_info *info) {
   char initrd_path[256];
   long bzimage_file_size = find_and_get_size_of_file("bzImage", bzimage_path);
   long initrd_file_size = find_and_get_size_of_file("initrd.img", initrd_path);
-  printf("[FW250-FETCH] file sizes bz=%ld initrd=%ld\n", bzimage_file_size, initrd_file_size); fflush(stdout);
-
   if (bzimage_file_size < 0x240 || bzimage_file_size > INT_MAX ||
       initrd_file_size <= 0 || initrd_file_size > INT_MAX) {
     notify("FW 2.50 requires valid bzImage and initrd.img files\n");
@@ -99,12 +94,16 @@ int fetch_linux_0250(struct linux_info *info) {
   size_t bzimage_mapped = ALIGN_UP(bzimage_size, PAGE_SIZE);
   size_t initrd_mapped = ALIGN_UP(initrd_size, PAGE_SIZE);
   uint64_t capacity = hv_stack_floor - cave_bzImage;
+  uint64_t file_limit = (uint64_t)FW250_MAX_FILE_PAGES * PAGE_SIZE;
+  if (bzimage_mapped > file_limit || initrd_mapped > file_limit) {
+    notify("FW 2.50 Linux files exceed the loader's 256 MiB per-file limit\n");
+    return -1;
+  }
   if (bzimage_mapped > capacity || initrd_mapped > capacity - bzimage_mapped) {
     notify("FW 2.50 Linux files exceed the reserved memory range\n");
     return -1;
   }
 
-  printf("[FW250-FETCH] allocating image buffers\n"); fflush(stdout);
   void *bzimage = mmap(NULL, bzimage_mapped, PROT_READ | PROT_WRITE,
                        MAP_SHARED | MAP_ANONYMOUS, -1, 0);
   void *initrd = mmap(NULL, initrd_mapped, PROT_READ | PROT_WRITE,
@@ -120,7 +119,6 @@ int fetch_linux_0250(struct linux_info *info) {
     return -1;
   }
 
-  printf("[FW250-FETCH] image reads complete; validating\n"); fflush(stdout);
   struct boot_params *params = bzimage;
   uint8_t setup_sects = params->hdr.setup_sects ? params->hdr.setup_sects : 4;
   size_t required =
@@ -138,7 +136,7 @@ int fetch_linux_0250(struct linux_info *info) {
   if (!load_small_file("vram.txt", vram, sizeof(vram))) {
     char *end = NULL;
     unsigned long long parsed = strtoull(vram, &end, 16);
-    if (end && !*end && parsed >= 0x04000000ULL && parsed <= 0x40000000ULL &&
+    if (end && !*end && parsed >= 0x04000000ULL && parsed <= 0x80000000ULL &&
         !(parsed & 0x00FFFFFFULL))
       vram_size = (size_t)parsed;
   }
@@ -163,7 +161,6 @@ int fetch_linux_0250(struct linux_info *info) {
   };
   strcpy(info->cmdline, cmdline);
 
-  printf("[FW250-FETCH] metadata and mapping begin\n"); fflush(stdout);
   uint64_t info_pa = staging_0250_alloc_page();
   if (!info_pa) {
     notify("FW 2.50 could not allocate Linux metadata\n");

@@ -6,6 +6,7 @@
 #include <ps5/kernel.h>
 #include <stdarg.h>
 #include <string.h>
+#include <stdio.h>
 
 int sceKernelGetCurrentCpu();
 int sceKernelSendNotificationRequest(int, void *, size_t, int);

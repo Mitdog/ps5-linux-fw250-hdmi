@@ -17,7 +17,6 @@ uint32_t fw;
 struct linux_info linux_i;
 
 int setup_env(void) {
-  notify("Welcome to ps5-linux-loader.\n");
   if (set_offsets())
     return -1;
   if (init_global_vars())
@@ -281,7 +280,6 @@ void notify(const char *fmt, ...) {
   va_end(args);
 
   notify_internal((uint8_t *)buffer);
-  printf("%s", buffer);
 }
 
 void notify_internal(uint8_t *msg) {
@@ -321,14 +319,11 @@ bool sceKernelIsDevKit(void) {
 
 enum kit_type get_kit_type(void) {
   if (sceKernelIsDevKit()) {
-    notify("DevKit detected\n");
     return KIT_DEVKIT;
   }
   if (sceKernelIsTestKit()) {
-    notify("TestKit detected\n");
     return KIT_TESTKIT;
   }
-  notify("Retail console detected\n");
   return KIT_RETAIL;
 }
 

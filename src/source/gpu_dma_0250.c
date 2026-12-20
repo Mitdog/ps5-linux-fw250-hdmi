@@ -149,14 +149,12 @@ static uint64_t gpu_alloc_dmem(uint64_t size, int gpu_write) {
 
   int ret = sceKernelAllocateMainDirectMemory(size, size, 1, &phys);
   if (ret != 0) {
-    printf("[gpu] sceKernelAllocateMainDirectMemory failed: 0x%x\n", ret);
     return 0;
   }
 
   ret = sceKernelMapNamedDirectMemory(&va_out, size, prot, MAP_NO_COALESCE,
                                       phys, size, "gpudma");
   if (ret != 0) {
-    printf("[gpu] sceKernelMapNamedDirectMemory failed: 0x%x\n", ret);
     return 0;
   }
 
@@ -219,7 +217,6 @@ static int gpu_restore_victim_pte(void) {
   uint64_t original = s_gpu.cleared_ptbe | s_gpu.victim_real_pa;
   kernel_setlong(s_gpu.victim_ptbe_va, original);
   if (kernel_getlong(s_gpu.victim_ptbe_va) != original) {
-    printf("[gpu] victim PTE restore verification failed\n");
     return -1;
   }
   return 0;
@@ -231,13 +228,11 @@ static int gpu_restore_victim_mapping(void) {
   int failed = 0;
 
   if (mprotect((void *)s_gpu.victim_va, s_gpu.dmem_size, prot_ro)) {
-    printf("[gpu] victim restore: read-only mprotect failed\n");
     failed = 1;
   }
   if (gpu_restore_victim_pte())
     failed = 1;
   if (mprotect((void *)s_gpu.victim_va, s_gpu.dmem_size, prot_rw)) {
-    printf("[gpu] victim restore: read-write mprotect failed\n");
     failed = 1;
   }
 
@@ -245,9 +240,6 @@ static int gpu_restore_victim_mapping(void) {
   if ((final & s_gpu.leaf_pa_mask) != s_gpu.victim_real_pa ||
       (final & ~s_gpu.leaf_pa_mask) !=
           (s_gpu.original_rw_ptbe & ~s_gpu.leaf_pa_mask)) {
-    printf("[gpu] victim restore: final PTE mismatch "
-           "got=0x%lx expected=0x%lx\n",
-           final, s_gpu.original_rw_ptbe);
     failed = 1;
   }
   return failed ? -1 : 0;
@@ -264,7 +256,6 @@ static int gpu_transfer_physical(uint64_t phys_addr, void *local_buf,
   uint64_t offset = phys_addr - aligned_pa;
 
   if (offset + size > s_gpu.dmem_size) {
-    printf("[gpu] transfer exceeds dmem_size\n");
     return -1;
   }
   if (!s_gpu.leaf_pa_mask || (aligned_pa & ~s_gpu.leaf_pa_mask))
@@ -274,28 +265,22 @@ static int gpu_transfer_physical(uint64_t phys_addr, void *local_buf,
   int prot_rw = prot_ro | PROT_GPU_WRITE;
 
   if (mprotect((void *)s_gpu.victim_va, s_gpu.dmem_size, prot_ro)) {
-    printf("[gpu] failed to make victim mapping read-only\n");
     return -1;
   }
 
   uint64_t new_ptbe = s_gpu.cleared_ptbe | aligned_pa;
   kernel_setlong(s_gpu.victim_ptbe_va, new_ptbe);
   if (kernel_getlong(s_gpu.victim_ptbe_va) != new_ptbe) {
-    printf("[gpu] victim PTE remap verification failed\n");
     gpu_restore_victim_mapping();
     return -1;
   }
 
   if (mprotect((void *)s_gpu.victim_va, s_gpu.dmem_size, prot_rw)) {
-    printf("[gpu] failed to restore victim GPU write access\n");
     gpu_restore_victim_mapping();
     return -1;
   }
   uint64_t active_ptbe = kernel_getlong(s_gpu.victim_ptbe_va);
   if ((active_ptbe & s_gpu.leaf_pa_mask) != aligned_pa) {
-    printf("[gpu] victim PTE changed PA during permission flush "
-           "got=0x%lx expected=0x%lx\n",
-           active_ptbe & s_gpu.leaf_pa_mask, aligned_pa);
     gpu_restore_victim_mapping();
     return -1;
   }
@@ -324,7 +309,6 @@ static int gpu_transfer_physical(uint64_t phys_addr, void *local_buf,
 
   int ret = gpu_submit_commands(s_gpu.fd, 0, 1, desc_va);
   if (ret != 0) {
-    printf("[gpu] ioctl submit failed: %d\n", ret);
     gpu_restore_victim_mapping();
     return -1;
   }
@@ -339,7 +323,6 @@ static int gpu_transfer_physical(uint64_t phys_addr, void *local_buf,
     usleep(10);
   }
   if (!completed) {
-    printf("[gpu] DMA completion marker timed out\n");
     gpu_restore_victim_mapping();
     return -1;
   }
@@ -358,31 +341,26 @@ int gpu_0250_init(void) {
   }
 
   if (!s_offsets_set) {
-    printf("[gpu] offsets were not configured\n");
     return -1;
   }
 
   s_gpu.dmem_size = 0x200000;
   s_gpu.fd = open("/dev/gc", O_RDWR);
   if (s_gpu.fd < 0) {
-    printf("[gpu] ERROR: failed to open /dev/gc (fd=%d)\n", s_gpu.fd);
     return -1;
   }
   s_gpu.victim_va = gpu_alloc_dmem(s_gpu.dmem_size, 1);
   if (!s_gpu.victim_va) {
-    printf("[gpu] victim alloc failed\n");
     return -2;
   }
 
   s_gpu.transfer_va = gpu_alloc_dmem(s_gpu.dmem_size, 1);
   if (!s_gpu.transfer_va) {
-    printf("[gpu] transfer alloc failed\n");
     return -2;
   }
 
   s_gpu.cmd_va = gpu_alloc_dmem(s_gpu.dmem_size, 1);
   if (!s_gpu.cmd_va) {
-    printf("[gpu] cmd alloc failed\n");
     return -2;
   }
 
@@ -394,44 +372,32 @@ int gpu_0250_init(void) {
       s_gpu.victim_real_pa >= GPU_PHYS_ADDR_LIMIT || !s_gpu.transfer_real_pa ||
       (s_gpu.transfer_real_pa & (s_gpu.dmem_size - 1)) ||
       s_gpu.transfer_real_pa >= GPU_PHYS_ADDR_LIMIT) {
-    printf("[gpu] ERROR: direct-memory physical address is invalid "
-           "victim=0x%lx transfer=0x%lx\n",
-           s_gpu.victim_real_pa, s_gpu.transfer_real_pa);
     return -3;
   }
   uint64_t transfer_end_pa =
       pmap_kextract_0250(s_gpu.transfer_va + s_gpu.dmem_size - 0x4000);
   if (transfer_end_pa != s_gpu.transfer_real_pa + s_gpu.dmem_size - 0x4000) {
-    printf("[gpu] ERROR: transfer mapping is not physically contiguous "
-           "end=0x%lx expected=0x%lx\n",
-           transfer_end_pa, s_gpu.transfer_real_pa + s_gpu.dmem_size - 0x4000);
     return -3;
   }
 
   int vmid = gpu_get_vmid();
   if (vmid < 0) {
-    printf("[gpu] ERROR: invalid GPU VMID\n");
     return -3;
   }
 
   if (s_gpu_offsets.data_base_gvmspace == 0) {
-    printf("[gpu] ERROR: data_base_gvmspace not set\n");
     return -3;
   }
 
   uint64_t rel_va = gpu_get_relative_va(vmid, s_gpu.victim_va);
   if (rel_va == (uint64_t)-1) {
-    printf("[gpu] ERROR: could not get relative VA for victim\n");
     return -3;
   }
   s_gpu.victim_ptbe_va = gpu_walk_pt(vmid, rel_va, &s_gpu.page_size);
   if (s_gpu.victim_ptbe_va == 0) {
-    printf("[gpu] ERROR: GPU page table walk failed\n");
     return -4;
   }
   if (s_gpu.page_size != s_gpu.dmem_size) {
-    printf("[gpu] ERROR: page size 0x%lx != dmem_size 0x%lx\n", s_gpu.page_size,
-           s_gpu.dmem_size);
     return -4;
   }
 
@@ -440,47 +406,34 @@ int gpu_0250_init(void) {
   uint64_t initial_rw_ptbe = 0;
   if (kernel_copyout(s_gpu.victim_ptbe_va, &initial_rw_ptbe,
                      sizeof(initial_rw_ptbe))) {
-    printf("[gpu] ERROR: initial victim PTE read failed\n");
     return -4;
   }
   s_gpu.leaf_pa_mask = GPU_PDE_ADDR_MASK & ~(s_gpu.page_size - 1);
   if ((initial_rw_ptbe & s_gpu.leaf_pa_mask) != s_gpu.victim_real_pa) {
-    printf("[gpu] ERROR: initial victim PTE physical address mismatch "
-           "translated=0x%lx pte=0x%lx\n",
-           s_gpu.victim_real_pa, initial_rw_ptbe & s_gpu.leaf_pa_mask);
     return -4;
   }
   if (mprotect((void *)s_gpu.victim_va, s_gpu.dmem_size, prot_ro)) {
-    printf("[gpu] ERROR: failed to flush victim mapping read-only\n");
     return -4;
   }
 
   uint64_t current_ptbe = 0;
   if (kernel_copyout(s_gpu.victim_ptbe_va, &current_ptbe,
                      sizeof(current_ptbe))) {
-    printf("[gpu] ERROR: victim PTE read failed\n");
     mprotect((void *)s_gpu.victim_va, s_gpu.dmem_size, prot_rw);
     return -4;
   }
   uint64_t current_pte_pa = current_ptbe & s_gpu.leaf_pa_mask;
   if (current_pte_pa != s_gpu.victim_real_pa) {
-    printf("[gpu] ERROR: victim PTE physical address mismatch "
-           "translated=0x%lx pte=0x%lx\n",
-           s_gpu.victim_real_pa, current_pte_pa);
     mprotect((void *)s_gpu.victim_va, s_gpu.dmem_size, prot_rw);
     return -4;
   }
   s_gpu.cleared_ptbe = current_ptbe & ~s_gpu.leaf_pa_mask;
 
   if (mprotect((void *)s_gpu.victim_va, s_gpu.dmem_size, prot_rw)) {
-    printf("[gpu] ERROR: failed to restore victim GPU write access\n");
     return -4;
   }
   s_gpu.original_rw_ptbe = kernel_getlong(s_gpu.victim_ptbe_va);
   if ((s_gpu.original_rw_ptbe & s_gpu.leaf_pa_mask) != s_gpu.victim_real_pa) {
-    printf("[gpu] ERROR: writable victim PTE physical address mismatch "
-           "pte=0x%lx\n",
-           s_gpu.original_rw_ptbe);
     return -4;
   }
   s_gpu.initialized = 1;
@@ -495,9 +448,6 @@ int gpu_0250_init(void) {
   *victim_word = saved_word;
   __sync_synchronize();
   if (test_result || test_readback != test_pattern) {
-    printf("[gpu] ERROR: remap/restore self-test failed "
-           "result=%d read=0x%lx expected=0x%lx\n",
-           test_result, test_readback, test_pattern);
     return -4;
   }
   return 0;
@@ -511,7 +461,6 @@ int gpu_0250_cleanup(void) {
   int failed = 0;
   if (s_gpu.initialized) {
     if (gpu_restore_victim_mapping()) {
-      printf("[gpu] ERROR: final victim mapping restore failed\n");
       failed = 1;
     }
   }

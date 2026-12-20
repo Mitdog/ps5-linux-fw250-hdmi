@@ -132,8 +132,6 @@ static int dump_ps5_wifi_firmware(const char *boot_file_path) {
   }
 
   close(fd);
-  notify("Dumped PS5 WiFi firmware to %s (%llu bytes)\n", fw_path,
-         (unsigned long long)fw_size);
   return 0;
 }
 

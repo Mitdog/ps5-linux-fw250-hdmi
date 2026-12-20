@@ -19,7 +19,7 @@ __attribute__((section(".entry_point"), naked, used)) void main(void) {
       "movabs $0xc1010104, %rax\n"
       "movl $0x45, (%rax)\n"
       "mov %ebx, %edi\n"
-      "movabs $0x110000000, %rsp\n"
+      "movabs $0x112000000, %rsp\n"
       "shl $12, %rbx\n"
       "add %rbx, %rsp\n"
       "mov %rsp, %rbp\n"

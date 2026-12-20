@@ -11,14 +11,24 @@ static int canonical_kernel_pointer(uint64_t p){return (p>>48)==0xFFFF;}
 
 static uint64_t hash_page_starts(uint64_t table_pa, uint32_t count) {
   uint64_t h=14695981039346656037ULL;
-  const volatile uint64_t *list=(const volatile uint64_t *)(args.dmap_base+table_pa);
-  for(uint32_t i=0;i<count;i++) {
-    uint64_t pa=list[i];
-    if(!pa || (pa&(PAGE_SIZE-1)) || pa >= (1ULL<<40)) return 0;
-    const volatile uint8_t *sample=(const volatile uint8_t *)(args.dmap_base+pa);
-    for(unsigned j=0;j<4;j++) {
-      h ^= sample[j];
-      h *= 1099511628211ULL;
+  uint32_t list_pages=(uint32_t)((count+FW250_LIST_ENTRIES-1)/FW250_LIST_ENTRIES);
+  if(!count || list_pages>FW250_MAX_LIST_PAGES) return 0;
+  const volatile uint64_t *dir=(const volatile uint64_t *)(args.dmap_base+table_pa);
+  for(uint32_t lp=0;lp<list_pages;lp++) {
+    uint64_t list_pa=dir[lp];
+    if(!list_pa || (list_pa&(PAGE_SIZE-1)) || list_pa >= (1ULL<<40)) return 0;
+    const volatile uint64_t *list=(const volatile uint64_t *)(args.dmap_base+list_pa);
+    uint32_t first=(uint32_t)(lp*FW250_LIST_ENTRIES);
+    uint32_t last=first+(uint32_t)FW250_LIST_ENTRIES;
+    if(last>count)last=count;
+    for(uint32_t i=first;i<last;i++) {
+      uint64_t pa=list[i-first];
+      if(!pa || (pa&(PAGE_SIZE-1)) || pa >= (1ULL<<40)) return 0;
+      const volatile uint8_t *sample=(const volatile uint8_t *)(args.dmap_base+pa);
+      for(unsigned j=0;j<4;j++) {
+        h ^= sample[j];
+        h *= 1099511628211ULL;
+      }
     }
   }
   return h;
@@ -34,7 +44,7 @@ __attribute__((section(".entry_point"))) uint32_t main(uint64_t td,uint64_t uap)
       !canonical_kernel_pointer(a->marker_va) ||
       !a->bz_page_table_pa || !a->initrd_page_table_pa ||
       !a->bz_page_count || !a->initrd_page_count ||
-      a->bz_page_count>2048 || a->initrd_page_count>2048 ||
+      a->bz_page_count>FW250_MAX_FILE_PAGES || a->initrd_page_count>FW250_MAX_FILE_PAGES ||
       ((a->bz_page_table_pa|a->initrd_page_table_pa)&(PAGE_SIZE-1))) return 0x2901;
   init_global_pointers(a);
   volatile uint8_t *m=(volatile uint8_t*)args.marker_va;

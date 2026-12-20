@@ -1,6 +1,14 @@
-# Firmware 2.50 HDMI Bring-Up — Public Research Notes
+# Firmware 2.50 Loader — Public Research Notes
 
-This document describes the **display-initialization** work only. It is not a vulnerability disclosure, and it intentionally excludes firmware images, BIOS/VBIOS data, encryption keys, console identifiers, and private logs. All technical constants here are also present in the released source.
+This document describes the **display-initialization** work. The v2.0.0 loader research is in two
+companion documents:
+
+- [`USB_LOW_RAM_FIX.md`](USB_LOW_RAM_FIX.md) — the low-RAM window as the USB crash cause, the E820
+  reserve as the fix, and before/after evidence.
+- [`INITRD_SIZE.md`](INITRD_SIZE.md) — the old 32 MiB initrd limit, the directory-page change, the new
+  256 MiB limit, and how to raise it later.
+
+The display notes below remain the HDMI part of the research. They are not a vulnerability disclosure, and intentionally exclude firmware images, BIOS/VBIOS data, encryption keys, console identifiers, and private logs. All technical constants here are also present in the released source.
 
 ## Context
 
@@ -65,7 +73,7 @@ expect = KT + 0x8264530;
 m0 = *(u8 *)(KT + 0x8264530);
 m1 = *(u8 *)(KT + 0x8264530 + 1);
 if (state != expect || m0 != 0x55 || m1 != 0xAA) {
-  /* print [T1:TX SKIP STATE] and return without calls */
+  /* skip the calls and return */
 }
 ```
 
@@ -94,7 +102,7 @@ The implementation uses only measured constants and existing firmware-2.50 funct
 
 ## Source provenance of the HDMI change and baseline
 
-The pristine upstream baseline is Cr0wTom `ps5-linux-loader` commit `b50bf8b02da9d0a6de1b03fc4de0a623d1d938f4` (GPLv3). The working source tree also contains an earlier firmware-2.50 research layer associated with Timmy + ChatGPT collaborative work (headless Linux boot, rest-mode/manual-wait behavior, and SSH-connected Linux operation); the archived snapshots do not establish per-file authorship for those intermediate changes, and they are not attributed to Cr0wTom. The only source change attributable to Oracle's final HDMI correction is `src/shellcode_kernel_0250/boot_linux.c`. Diagnostic snapshots from the earlier research are not included in this public repository. SSH connectivity is provided by the separate Linux image/userspace, not by this loader repository. See `docs/SOURCE_PROVENANCE.md` for the file-level audit.
+The pristine upstream baseline is Cr0wTom `ps5-linux-loader` commit `b50bf8b02da9d0a6de1b03fc4de0a623d1d938f4` (GPLv3). The working source tree also contains an earlier firmware-2.50 research layer associated with Timmy + ChatGPT collaborative work (headless Linux boot, rest-mode/manual-wait behavior, and SSH-connected Linux operation); the archived snapshots do not establish per-file authorship for those intermediate changes, and they are not attributed to Cr0wTom. Oracle's final native-HDMI correction is in `src/shellcode_kernel_0250/boot_linux.c`; the v2.1.0 debug-code cleanup described in `docs/SOURCE_PROVENANCE.md` §7 is also attributable to Oracle (AI engineering assistant), at the owner's direction. Diagnostic snapshots from the earlier research are not included in this public repository. SSH connectivity is provided by the separate Linux image/userspace, not by this loader repository. See `docs/SOURCE_PROVENANCE.md` for the file-level audit.
 
 ## Verification
 

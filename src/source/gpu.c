@@ -155,14 +155,12 @@ static uint64_t gpu_alloc_dmem(uint64_t size, int gpu_write) {
 
   int ret = sceKernelAllocateMainDirectMemory(size, size, 1, &phys_out);
   if (ret != 0) {
-    printf("[gpu] sceKernelAllocateMainDirectMemory failed: 0x%d\n", ret);
     return 0;
   }
 
   ret = sceKernelMapNamedDirectMemory(&va_out, size, prot, MAP_NO_COALESCE,
                                       phys_out, size, "gpudma");
   if (ret != 0) {
-    printf("[gpu] sceKernelMapNamedDirectMemory failed: 0x%d\n", ret);
     return 0;
   }
 
@@ -230,7 +228,6 @@ static int gpu_transfer_physical(uint64_t phys_addr, void *local_buf,
   uint64_t offset = phys_addr - aligned_pa;
 
   if (offset + size > s_gpu.dmem_size) {
-    printf("[gpu] transfer exceeds dmem_size\n");
     return -1;
   }
 
@@ -264,7 +261,6 @@ static int gpu_transfer_physical(uint64_t phys_addr, void *local_buf,
 
   int ret = gpu_submit_commands(s_gpu.fd, 0, 1, desc_va);
   if (ret != 0) {
-    printf("[gpu] ioctl submit failed: %d\n", ret);
     return -1;
   }
 
@@ -405,7 +401,6 @@ int gpu_init_internal(void) {
 
 int gpu_test(void) {
   if (!s_gpu.initialized) {
-    printf("[gpu] ERROR: not initialized\n");
     return -1;
   }
 
@@ -423,9 +418,7 @@ int gpu_test(void) {
   DEBUG_PRINT("[gpu] gpu_read8    = 0x%lx\n", gpu_val);
 
   if (kernel_val == gpu_val) {
-    printf("[gpu] *** TEST PASSED: values match ***\n");
   } else {
-    printf("[gpu] *** TEST FAILED: values differ ***\n");
     return -1;
   }
 
@@ -440,13 +433,10 @@ int gpu_test(void) {
   DEBUG_PRINT("[gpu] Readback    = 0x%lx\n", readback);
 
   if (readback == magic) {
-    printf("[gpu] *** WRITE TEST PASSED ***\n");
   } else {
-    printf("[gpu] *** WRITE TEST FAILED ***\n");
     return -1;
   }
 
-  printf("[gpu] tests ok\n");
   return 0;
 }
 
@@ -491,5 +481,4 @@ void gpu_cleanup(void) {
   }
 
   s_gpu.initialized = 0;
-  printf("[gpu] Cleaned up\n");
 }

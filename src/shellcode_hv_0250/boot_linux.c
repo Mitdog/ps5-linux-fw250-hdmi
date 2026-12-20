@@ -133,8 +133,8 @@ static void setup_e820(struct boot_params *bp) {
   append_e820(bp, 0x000000000, 0x000001000, E820_TYPE_RESERVED);
   append_e820(bp, 0x000001000, 0x000070000, E820_TYPE_RAM);
   append_e820(bp, 0x000070000, 0x000100000, E820_TYPE_RESERVED);
-  append_e820(bp, 0x000100000, 0x03fffc000, E820_TYPE_RAM);
-  append_e820(bp, 0x03fffc000, 0x040000000, E820_TYPE_RESERVED);
+  append_e820(bp, 0x000100000, 0x01000000, E820_TYPE_RAM);
+  append_e820(bp, 0x01000000, 0x040000000, E820_TYPE_RESERVED);
   append_e820(bp, 0x040000000, 0x060000000, E820_TYPE_RAM);
   append_e820(bp, 0x060000000, 0x060800000, E820_TYPE_RESERVED);
   append_e820(bp, 0x060800000, 0x060c00000, E820_TYPE_RESERVED);
@@ -273,7 +273,7 @@ void entry(uint32_t cpu) {
       halt();
   }
   copy_bytes(&info, (const void *)cave_linux_info, sizeof(info));
-  if (info.vram_size < 0x04000000ULL || info.vram_size > 0x40000000ULL ||
+  if (info.vram_size < 0x04000000ULL || info.vram_size > 0x80000000ULL ||
       (info.vram_size & 0x00FFFFFFULL)) {
     uart_emergency("[H25:EV]\n");
     for (;;)
