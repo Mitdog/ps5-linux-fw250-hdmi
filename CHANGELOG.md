@@ -120,7 +120,6 @@ Generated shellcode headers and build outputs are not source files and are not d
 - The 2.50 loader cannot extract the Wi-Fi firmware; the user copies
   `lib/nxp/pcieuartiw620_combo_v1.bin` onto the USB boot partition.
 - 2 GB graphics memory (`vram.txt` `0x80000000`): **untested**.
-- USB battery on the release loader: **not yet run**.
 
 ### Status
 
