@@ -76,4 +76,4 @@ This is not a universal-compatibility claim.
 
 ## Support status
 
-Maintained by MitDog. Issues and test reports welcome; support isn't guaranteed.
+Maintained by Mitdog. Issues and test reports welcome; support isn't guaranteed.
