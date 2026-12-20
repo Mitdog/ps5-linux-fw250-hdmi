@@ -8,7 +8,7 @@
 - Upstream project: Cr0wTom `ps5-linux-loader`.
 - Pinned upstream commit: `b50bf8b02da9d0a6de1b03fc4de0a623d1d938f4` ("Add firmware 2.50 support"; `origin/cr0wtom/fw-2.50`).
 - License: GNU General Public License v3. The upstream README is preserved at `docs/UPSTREAM_README.md`.
-- Reference kit: `/home/timmy/projects/ps5-research-lab/references/ps5-linux-fw250-cr0wtom-v1-0`.
+- Reference kit: `/projects/ps5-research-lab/references/ps5-linux-fw250-cr0wtom-v1-0`.
   - `upstream-pristine-git`: the pinned original source checkout; never modified by this kit.
   - `original-unmodified`: a file copy of that pristine source tree with build outputs removed.
 - This project claims no ownership of the upstream implementation, documentation, or attribution.
