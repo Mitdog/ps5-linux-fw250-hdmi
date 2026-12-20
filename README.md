@@ -85,8 +85,6 @@ Owner-measured on a retail original PS5, firmware 2.50:
 - **initrd:** old loader booted 26.5 MB and 27.2 MB, stopped at 50.7 MB and 110 MB at `[FW250-FETCH] mapping`; the new loader boots a 110 MB initrd (Bazzite Deck v3.5.10, kernel 7.3.9) with 0 USB errors.
 - **2 GB VRAM (Run 26, 2026-12-19):** Bazzite booted at **2048 MB VRAM**; full 6-test USB battery **all pass**; **209 streams, ~679 GB, 0 USB errors**; memory layout unchanged from v2.1. Wi-Fi did not start on Bazzite — known Bazzite issue, not the loader.
 
-Untested items are labelled **untested** in [`docs/TEST_RESULTS.md`](docs/TEST_RESULTS.md). This is a single-console verification; it is not a universal-compatibility claim.
-
 ## Research notes
 
 - [`docs/USB_LOW_RAM_FIX.md`](docs/USB_LOW_RAM_FIX.md) — the low-RAM window as the USB crash cause, the E820 reserve as the fix, before/after evidence.
