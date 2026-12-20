@@ -19,9 +19,6 @@ default is unchanged when there is no `vram.txt` file.
   pass**; **209 streams, ~679 GB, 0 USB errors**; memory layout unchanged from v2.1.
 - Wi-Fi did not start on Bazzite in Run 26; this is a known Bazzite issue, not the loader.
 
-### Untested
-- **Game at 2 GB and Ubuntu at 2 GB:** not tested yet (only Bazzite at 2 GB was tested).
-
 ### Changed source files
 - `src/source/loader_0250.c` — VRAM upper bound raised to `0x80000000`
 - `src/shellcode_hv_0250/boot_linux.c` — HV VRAM upper bound raised to `0x80000000`
