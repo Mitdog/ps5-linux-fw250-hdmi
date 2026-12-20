@@ -26,7 +26,7 @@ The PlayStation homebrew community as a whole — including contributors who are
 
 ## This release team
 
-- **Timmy** — project owner; hardware access and validation; five consecutive HDMI boot tests and a fresh USB image test; the Run 23 USB battery (82,631 probe samples, 0 host-controller errors); the 110 MB initrd boot; the Run 26 2 GB VRAM USB battery (209 streams, ~679 GB, 0 USB errors); release direction, 2 GB VRAM direction and editorial review.
+- **Mitdog** — project owner; hardware access and validation; consecutive HDMI boot tests and a fresh USB image test; the Run 23 USB battery (82,631 probe samples, 0 host-controller errors); the 110 MB initrd boot; the Run 26 2 GB VRAM USB battery (209 streams, ~679 GB, 0 USB errors); release direction, 2 GB VRAM direction and editorial review.
 - **Oracle** — AI engineering assistant (**not a person**): reverse engineering and implementation; firmware-2.50 HDMI root-cause analysis and constants-only wake-stage converter bring-up; the USB low-RAM/E820 fix; the initrd size change; the 2 GB VRAM ceiling change; offline build, artifact verification, provenance audit, and repository documentation/packaging.
 - **ChatGPT** — AI engineering assistant: engineering assistance, analysis review, and documentation support.
 - **Claude** — AI engineering assistant: engineering assistance, analysis review, and documentation support.
@@ -51,7 +51,7 @@ The exact console-tested ELF and checksum are retained in a private local archiv
 
 - **Upstream community baseline (not our work):** Cr0wTom `ps5-linux-loader`, pristine commit `b50bf8b02da9d0a6de1b03fc4de0a623d1d938f4` ("Add firmware 2.50 support"), GPLv3. No ownership is claimed.
 - **Clean FW2.50 offset correction:** the `clean-fw250-offset` reference tree differs from pristine only in `source/offsets.c`, changing `FUN_SMP_NO_RENDEVOUS_BARRIER` from `0x9F0650` to `0x26EAE8`.
-- **Earlier firmware-2.50 research layer (Timmy + ChatGPT period):** the working `manual-wait` baseline differs from `clean-fw250-offset` across loader/kernel/HV and build/source files. Project records associate this layer with earlier collaborative research on headless Linux boot, rest-mode/manual-wait behavior, and SSH-connected Linux operation. The exact file-level authorship of these intermediate changes cannot be conclusively established from the archived snapshots, and they are not attributed to Cr0wTom.
+- **Earlier firmware-2.50 research layer (Mitdog + ChatGPT period):** the working `manual-wait` baseline differs from `clean-fw250-offset` across loader/kernel/HV and build/source files. Project records associate this layer with earlier collaborative research on headless Linux boot, rest-mode/manual-wait behavior, and SSH-connected Linux operation. The exact file-level authorship of these intermediate changes cannot be conclusively established from the archived snapshots, and they are not attributed to Cr0wTom.
 - **Diagnostic snapshots:** earlier `diagnostic-*` source-only snapshots are not included in the public repository and are not individually attributed.
 - **Oracle final native-HDMI correction:** the only source change relative to the working baseline is `src/shellcode_kernel_0250/boot_linux.c`.
 
