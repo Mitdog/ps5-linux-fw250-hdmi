@@ -51,7 +51,6 @@ The 2.50 loader cannot extract the Wi-Fi firmware, so the user must copy it onto
 - **2 GB graphics memory** (`vram.txt` value `0x80000000`): **accepted and tested** on firmware 2.50 —
   Bazzite booted at 2048 MB VRAM (Run 26). Accepted range is `0x04000000`–`0x80000000` (16 MiB–2 GiB,
   16 MiB-aligned); without `vram.txt` the default is 512 MiB.
-- Only **Bazzite at 2 GB** has been tested; **game at 2 GB and Ubuntu at 2 GB are not tested yet**.
 
 ## Untested loader/image combinations
 
