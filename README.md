@@ -1,6 +1,6 @@
 # PS5 Linux Loader — Firmware 2.50
 
-**Status:** Maintained by MitDog. Issues and test reports welcome; support isn't guaranteed.
+**Status:** Maintained by Mitdog. Issues and test reports welcome; support isn't guaranteed.
 
 **AI disclosure:** Developed with AI engineering assistants (Oracle, an AI engineering assistant); every build was tested on real hardware by the owner.
 
