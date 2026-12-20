@@ -2,7 +2,7 @@
 
 **Status:** Maintained by Mitdog. Issues and test reports welcome; support isn't guaranteed.
 
-**AI disclosure:** Developed with AI engineering assistants (Oracle, an AI engineering assistant); every build was tested on real hardware by the owner.
+**AI disclosure:** Developed with AI engineering assistants (Oracle, an AI engineering assistant); every build was tested on real hardware by the Mitdog.
 
 ## Summary
 
