@@ -24,7 +24,6 @@ Known limitations; details in [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIO
 
 - **4K at 60 Hz** gives a black screen on some TVs, and the HDMI chip driver does not recover from it. Use 1080p (`amdgpu.force_1080p=1`).
 - **The display does not come back after automatic suspend.** Disable automatic suspend and screen blanking.
-- **The 2.50 loader cannot extract the Wi-Fi firmware.** The user copies `lib/nxp/pcieuartiw620_combo_v1.bin` onto the USB boot partition; see [`docs/INSTALL.md`](docs/INSTALL.md).
 - **Wi-Fi on Bazzite:** Wi-Fi did not start on the Bazzite image in Run 26; this is a known Bazzite issue, not the loader.
 
 ## Requirements
