@@ -27,7 +27,7 @@
 
 ## 3. Earlier firmware-2.50 project research layer (Timmy + ChatGPT period)
 
-- Working baseline: `/home/timmy/projects/ps5-research-lab/references/ps5-linux-fw250-cr0wtom-rest-v1-0-manual-wait`.
+- Working baseline: `projects/ps5-research-lab/references/ps5-linux-fw250-cr0wtom-rest-v1-0-manual-wait`.
 - File-level comparison against `clean-fw250-offset`:
   - 15 changed paths: `README.md`, `include/gpu.h`, `include/hv_0250.h`, `include/iommu_0250.h`, `shellcode_hv_0250/Makefile`, `shellcode_kernel_0250/Makefile`, `shellcode_kernel_0250/boot_linux.c`, `shellcode_kernel_0250/main.c`, `shellcode_kernel_0250/shellcode_kernel_0250.h` (generated), `shellcode_kernel_0250/shellcode_kernel_args.h`, `source/gpu.c`, `source/hv_defeat_0250.c`, `source/loader_0250.c`, `source/main.c`, `source/prepare_0250.c`.
   - 5 baseline-only paths: `include/fw250_early_resume.h`, `include/gpu_dma_0250.h`, `source/fw250_early_resume.c`, `source/gpu_dma_0250.c`, `tools/check_shellcode_relocations.py`.
